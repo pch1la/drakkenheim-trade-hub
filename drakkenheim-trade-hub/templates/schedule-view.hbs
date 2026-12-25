@@ -1,0 +1,85 @@
+<div class="dth-schedule-wrap">
+  <div class="dth-schedule-bar">
+    <div>
+      <h2><i class="fa-solid fa-calendar-week"></i> График караванов Эмбервуда (7 дней)</h2>
+      <p class="dth-sched-note">
+        Сегодня: <strong>{{cal.dayFull}}</strong> • Неделя {{cal.weekNumber}} (<strong>{{cal.weekParityLabel}}</strong>) • Постоянных торговцев в хабе: <strong>{{permanentCount}}</strong>
+      </p>
+    </div>
+
+    {{#if isGM}}
+      <button type="button" class="dth-chip-btn {{#if showScheduleToPlayers}}is-green{{else}}is-subtle{{/if}}" data-action="toggle-schedule-vis"
+        title="Связка с Картографическим столом базы: включите, когда партия построит Картографический стол Тир 1">
+        <i class="fa-solid {{#if showScheduleToPlayers}}fa-eye{{else}}fa-eye-slash{{/if}}"></i>
+        {{#if showScheduleToPlayers}}Игроки видят расписание (ВКЛ){{else}}Расписание скрыто от игроков (ВЫКЛ){{/if}}
+      </button>
+    {{/if}}
+  </div>
+
+  {{#if canSeeSchedule}}
+    <div class="dth-schedule-scroll">
+      <div class="dth-week-grid">
+        {{#each scheduleDays}}
+          <div class="dth-day-col {{#if isToday}}is-today{{/if}}">
+            <div class="dth-day-col-head">
+              <div>
+                <span class="dth-day-short">{{short}}</span>
+                <span class="dth-day-full">{{full}}</span>
+              </div>
+              {{#if isToday}}
+                <span class="dth-today-tag">СЕГОДНЯ</span>
+              {{else}}
+                {{#if ../isGM}}
+                  {{#if ../cal.isManual}}
+                    <button type="button" class="dth-mini-btn" data-action="jump-day" data-day="{{index}}" title="Переключиться на этот день">
+                      <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                  {{/if}}
+                {{/if}}
+              {{/if}}
+            </div>
+
+            <div class="dth-day-col-body">
+              {{#if caravans.length}}
+                {{#each caravans}}
+                  <div class="dth-sched-card {{#unless activeThisWeek}}is-off-week{{/unless}}"
+                    data-action="select-trader" data-trader-id="{{id}}" title="Нажмите, чтобы открыть лавку">
+                    <div class="dth-sched-card-top">
+                      <div class="dth-sched-ava">
+                        {{#if portrait}}
+                          <img src="{{portrait}}" alt="{{name}}">
+                        {{else}}
+                          <span>{{initials}}</span>
+                        {{/if}}
+                      </div>
+                      <div class="dth-sched-meta">
+                        <div class="dth-sched-name">{{name}}</div>
+                        <div class="dth-sched-sub">{{subtitle}}</div>
+                      </div>
+                    </div>
+                    {{#if parityBadge}}
+                      <div class="dth-parity-tag {{#if activeThisWeek}}is-match{{else}}is-miss{{/if}}">
+                        <i class="fa-solid fa-clock"></i> {{parityBadge}} {{#unless activeThisWeek}}(не на этой нед.){{/unless}}
+                      </div>
+                    {{/if}}
+                    {{#if waresPreview}}
+                      <div class="dth-sched-wares">{{waresPreview}}</div>
+                    {{/if}}
+                  </div>
+                {{/each}}
+              {{else}}
+                <div class="dth-sched-empty">Караванов нет</div>
+              {{/if}}
+            </div>
+          </div>
+        {{/each}}
+      </div>
+    </div>
+  {{else}}
+    <div class="dth-empty-box is-tall">
+      <i class="fa-solid fa-map-location-dot" style="font-size: 38px; color: #d4a24c;"></i>
+      <h3>График караванов на неделю вперёд скрыт</h3>
+      <p>Постройте <strong>Картографический стол (Тир 1)</strong> в Убежище партии или попросите Мастера открыть расписание прибытия торговцев.</p>
+    </div>
+  {{/if}}
+</div>

@@ -1,0 +1,33 @@
+<div class="dth-modal-wrap">
+  <div class="dth-modal-scroll">
+    <div class="dth-form-section">
+      <h4><i class="fa-solid fa-dragon"></i> Пресет Драккенхейма (Эмбервуд — 22 NPC)</h4>
+      <p class="dth-muted">9 постоянных торговцев Эмбервуда, 10 приезжих караванов ротации и 3 скрытых торговца в руинах. Сейчас в базе: <strong>{{traderCount}}</strong> торговцев.</p>
+      <div class="dth-btn-row">
+        <button type="button" class="dth-btn is-octarine" data-action="preset-merge">
+          <i class="fa-solid fa-plus-circle"></i> Добавить недостающих из пресета
+        </button>
+        <button type="button" class="dth-btn is-danger-soft" data-action="preset-replace">
+          <i class="fa-solid fa-rotate-left"></i> Сбросить на полный пресет Эмбервуда
+        </button>
+      </div>
+    </div>
+
+    <div class="dth-form-section">
+      <h4><i class="fa-solid fa-file-code"></i> Экспорт / Импорт конфигурации (JSON)</h4>
+      <div class="dth-btn-row" style="margin-bottom: 8px;">
+        <button type="button" class="dth-btn is-gold" data-action="download-json">
+          <i class="fa-solid fa-download"></i> Скачать JSON-бэкап
+        </button>
+        <label class="dth-btn is-subtle" style="cursor: pointer;">
+          <i class="fa-solid fa-upload"></i> Открыть файл JSON
+          <input type="file" accept=".json,application/json" data-action="upload-file" style="display: none;">
+        </label>
+        <button type="button" class="dth-btn is-green" data-action="import-json">
+          <i class="fa-solid fa-file-import"></i> Импортировать JSON
+        </button>
+      </div>
+      <textarea name="jsonText" class="dth-json-area" rows="16">{{jsonText}}</textarea>
+    </div>
+  </div>
+</div>

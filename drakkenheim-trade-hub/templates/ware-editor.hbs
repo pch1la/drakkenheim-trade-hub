@@ -1,0 +1,98 @@
+<div class="dth-modal-wrap">
+  <div class="dth-modal-scroll">
+    <div class="dth-form-section">
+      <div class="dth-ware-img-row">
+        <img class="dth-ware-img-preview" src="{{ware.img}}" alt="icon">
+        <div style="flex: 1;">
+          <label class="dth-field">
+            <span>Название товара или услуги *</span>
+            <input type="text" name="name" value="{{ware.name}}" required placeholder="Например: Очистка Контаминации">
+          </label>
+          <label class="dth-field">
+            <span>Иконка (FilePicker)</span>
+            <div class="dth-input-group">
+              <input type="text" name="img" value="{{ware.img}}">
+              <button type="button" class="dth-btn is-gold is-sm" data-action="pick-ware-img">
+                <i class="fa-solid fa-folder-open"></i>
+              </button>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <label class="dth-field">
+        <span>Описание</span>
+        <textarea name="description" rows="3" placeholder="Краткий эффект, детали услуги или свойства товара...">{{ware.description}}</textarea>
+      </label>
+
+      <div class="dth-grid-2">
+        <label class="dth-field">
+          <span>Базовая цена (зм)</span>
+          <input type="number" step="0.01" min="0" name="priceGp" value="{{ware.priceGp}}">
+        </label>
+        <label class="dth-check-row" style="align-self: end; padding-bottom: 6px;">
+          <input type="checkbox" name="unlimited" {{#if ware.unlimited}}checked{{/if}}>
+          <span>Безлимитный запас (∞)</span>
+        </label>
+      </div>
+
+      <div class="dth-grid-3" data-role="stock-fields">
+        <label class="dth-field">
+          <span>Текущий остаток</span>
+          <input type="number" min="0" name="stock" value="{{ware.stock}}">
+        </label>
+        <label class="dth-field">
+          <span>Базовый запас</span>
+          <input type="number" min="0" name="baseStock" value="{{ware.baseStock}}">
+        </label>
+        <label class="dth-field">
+          <span>Формула Restock</span>
+          <input type="text" name="restockFormula" value="{{ware.restockFormula}}" placeholder="2d6, 1d4+1...">
+        </label>
+      </div>
+    </div>
+
+    <div class="dth-form-section">
+      <h4><i class="fa-solid fa-gears"></i> Тип выдачи и флаги</h4>
+      <div class="dth-checks-stack">
+        <label class="dth-check-row">
+          <input type="checkbox" name="isService" {{#if ware.isService}}checked{{/if}}>
+          <span><strong>Это услуга (без выдачи Item)</strong> — списывает золото и публикует карточку услуги в чат</span>
+        </label>
+        <label class="dth-check-row">
+          <input type="checkbox" name="friendsOnly" {{#if ware.friendsOnly}}checked{{/if}}>
+          <span><strong>Эксклюзив «Только для Своих»</strong> — открывается при репутации «Свой человек»</span>
+        </label>
+        <label class="dth-check-row">
+          <input type="checkbox" name="hidden" {{#if ware.hidden}}checked{{/if}}>
+          <span>Скрыть позицию от игроков</span>
+        </label>
+      </div>
+
+      <div class="dth-grid-2" style="margin-top: 8px;">
+        <label class="dth-field">
+          <span>Тип создаваемого Item (если без UUID)</span>
+          <select name="itemType">
+            {{#each itemTypes}}
+              <option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+        </label>
+        <label class="dth-field">
+          <span>ID материала Drakkenheim Hideout (опц.)</span>
+          <input type="text" name="hideoutMaterialId" value="{{ware.hideoutMaterialId}}" placeholder="lead_sheets, herbs...">
+        </label>
+      </div>
+
+      <label class="dth-field" data-role="uuid-drop">
+        <span>Привязка к Item по UUID (можно перетащить Item прямо сюда)</span>
+        <input type="text" name="itemUuid" value="{{ware.itemUuid}}" placeholder="Compendium.world.homebrew-2024.Item.xxxxx">
+      </label>
+    </div>
+  </div>
+
+  <footer class="dth-modal-footer">
+    <button type="button" class="dth-btn is-subtle" data-action="cancel">Отмена</button>
+    <button type="submit" class="dth-btn is-gold"><i class="fa-solid fa-check"></i> Сохранить позицию</button>
+  </footer>
+</div>

@@ -1,0 +1,58 @@
+{
+  "id": "drakkenheim-trade-hub",
+  "title": "Drakkenheim Trade & Caravan Hub — Торговля и ротация купцов",
+  "description": "Единое окно торговли для Эмбервуда и окрестностей Драккенхейма (Foundry VTT v14 / dnd5e 6.1.2): 22 предзаполненных торговца, ротация караванов по дням и чётности недель, живая синхронизация инвентаря и монет, умная скупка, бартерная корзина с автосдачей, репутация, торг и GM-конструктор.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371"
+  },
+  "socket": true,
+  "authors": [
+    {
+      "name": "Custom GM Module"
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.0",
+          "verified": "6.1.2"
+        }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "socketlib",
+        "type": "module",
+        "reason": "Безопасное проведение сделок и обновлений стока от имени игроков через GM-сокет."
+      },
+      {
+        "id": "simple-timekeeping",
+        "type": "module",
+        "reason": "Автоматическая синхронизация дня недели и чётности недель для ротации караванов."
+      },
+      {
+        "id": "drakkenheim-hideout",
+        "type": "module",
+        "reason": "Интеграция с крафтовыми материалами (flags.drakkenheim-hideout.materialId) и Картографическим столом."
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/trade-hub.css"
+  ],
+  "languages": [
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    }
+  ]
+}

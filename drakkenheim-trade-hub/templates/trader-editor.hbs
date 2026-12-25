@@ -1,0 +1,202 @@
+<div class="dth-modal-wrap">
+  <div class="dth-modal-scroll">
+    <div class="dth-form-section">
+      <h4><i class="fa-solid fa-id-card"></i> Основное и портрет</h4>
+      <div class="dth-portrait-row">
+        <div class="dth-portrait-preview">
+          {{#if trader.portrait}}
+            <img src="{{trader.portrait}}" alt="{{trader.name}}">
+          {{else}}
+            <i class="fa-solid fa-user-tie"></i>
+          {{/if}}
+        </div>
+        <div class="dth-portrait-fields">
+          <label class="dth-field">
+            <span>Путь к портрету (FilePicker)</span>
+            <div class="dth-input-group">
+              <input type="text" name="portrait" value="{{trader.portrait}}" placeholder="Выберите портрет через FilePicker...">
+              <button type="button" class="dth-btn is-gold is-sm" data-action="pick-portrait" title="Выбрать изображение">
+                <i class="fa-solid fa-folder-open"></i>
+              </button>
+              <button type="button" class="dth-btn is-subtle is-sm" data-action="clear-portrait" title="Очистить">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </label>
+          <div class="dth-grid-2">
+            <label class="dth-field">
+              <span>Имя торговца *</span>
+              <input type="text" name="name" value="{{trader.name}}" required>
+            </label>
+            <label class="dth-field">
+              <span>Локация</span>
+              <input type="text" name="location" value="{{trader.location}}" placeholder="Караванный двор">
+            </label>
+          </div>
+          <label class="dth-field">
+            <span>Прозвище / вывеска лавки</span>
+            <input type="text" name="subtitle" value="{{trader.subtitle}}" placeholder="Кузница «Кроу и сыновья»">
+          </label>
+        </div>
+      </div>
+
+      <label class="dth-field">
+        <span>Фирменная цитата (видят игроки)</span>
+        <input type="text" name="quote" value="{{trader.quote}}">
+      </label>
+
+      <label class="dth-field">
+        <span>Публичное описание (видят игроки)</span>
+        <textarea name="description" rows="2">{{trader.description}}</textarea>
+      </label>
+
+      <label class="dth-field is-secret">
+        <span><i class="fa-solid fa-user-secret"></i> Секретные заметки Мастера (ТОЛЬКО ГМ)</span>
+        <textarea name="gmNotes" rows="2" placeholder="Секреты NPC, охрана, крючки квестов...">{{trader.gmNotes}}</textarea>
+      </label>
+    </div>
+
+    <div class="dth-form-section">
+      <h4><i class="fa-solid fa-calendar-days"></i> Расписание и ротация</h4>
+      <div class="dth-grid-2">
+        <label class="dth-field">
+          <span>Тип присутствия</span>
+          <select name="scheduleType">
+            <option value="permanent" {{#if isPermanent}}selected{{/if}}>Постоянный (всегда в хабе)</option>
+            <option value="weekly" {{#if isWeekly}}selected{{/if}}>По дням недели (караван)</option>
+            <option value="special" {{#if isSpecial}}selected{{/if}}>Особый / Вне хаба (ручное открытие)</option>
+          </select>
+        </label>
+        <label class="dth-check-row" style="align-self: end; padding-bottom: 6px;">
+          <input type="checkbox" name="hidden" {{#if trader.hidden}}checked{{/if}}>
+          <span>Скрыть торговца от игроков полностью</span>
+        </label>
+      </div>
+
+      <div data-role="weekly-options" class="dth-subbox">
+        <div class="dth-field">
+          <span>Дни присутствия на Караванном дворе</span>
+          <div class="dth-days-checks">
+            {{#each days}}
+              <label class="dth-day-chk" title="{{full}}">
+                <input type="checkbox" name="scheduleDays" value="{{index}}" {{#if checked}}checked{{/if}}>
+                <span>{{short}}</span>
+              </label>
+            {{/each}}
+          </div>
+        </div>
+        <label class="dth-field">
+          <span>Периодичность недель</span>
+          <select name="weekParity">
+            <option value="all" {{#if parityAll}}selected{{/if}}>Каждую неделю</option>
+            <option value="even" {{#if parityEven}}selected{{/if}}>Только чётные недели (раз в 2 нед.)</option>
+            <option value="odd" {{#if parityOdd}}selected{{/if}}>Только нечётные недели (раз в 2 нед.)</option>
+          </select>
+        </label>
+      </div>
+
+      <div data-role="special-options" class="dth-subbox">
+        <label class="dth-check-row">
+          <input type="checkbox" name="presentNow" {{#if trader.presentNow}}checked{{/if}}>
+          <span><strong>Присутствует сейчас / Разблокирован</strong> (виден игрокам во вкладке «Сегодня»)</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="dth-form-section">
+      <h4><i class="fa-solid fa-handshake"></i> Цены, репутация, торг и касса</h4>
+      <div class="dth-grid-3">
+        <label class="dth-field">
+          <span>Множитель наценки (Drag&Drop)</span>
+          <input type="number" step="0.05" min="0.05" name="priceMultiplier" value="{{trader.priceMultiplier}}">
+        </label>
+        <label class="dth-field">
+          <span>Текущая репутация</span>
+          <select name="reputation">
+            {{#each reputations}}
+              <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+        </label>
+        <label class="dth-field">
+          <span>СЛ торга (Убеждение)</span>
+          <input type="number" min="5" max="35" name="haggleDC" value="{{trader.haggleDC}}">
+        </label>
+      </div>
+
+      <div class="dth-grid-2">
+        <label class="dth-field">
+          <span>Скидка «Знакомый» (%)</span>
+          <input type="number" min="0" max="80" name="acquaintanceDiscount" value="{{trader.acquaintanceDiscount}}">
+        </label>
+        <label class="dth-field">
+          <span>Скидка «Свой человек» (%)</span>
+          <input type="number" min="0" max="80" name="friendDiscount" value="{{trader.friendDiscount}}">
+        </label>
+      </div>
+
+      <div class="dth-grid-2">
+        <label class="dth-check-row">
+          <input type="checkbox" name="allowHaggle" {{#if trader.allowHaggle}}checked{{/if}}>
+          <span>Разрешить игрокам «Поторговаться» (1 раз/день)</span>
+        </label>
+        <label class="dth-check-row">
+          <input type="checkbox" name="hostileRefuses" {{#if trader.hostileRefuses}}checked{{/if}}>
+          <span>При «Враждебен» отказывается торговать (иначе +25%)</span>
+        </label>
+      </div>
+
+      <div class="dth-grid-3" style="margin-top: 6px;">
+        <label class="dth-check-row" style="align-self: end; padding-bottom: 6px;">
+          <input type="checkbox" name="cashLimitEnabled" {{#if trader.cashLimitEnabled}}checked{{/if}}>
+          <span>Ограничить кассу торговца</span>
+        </label>
+        <label class="dth-field">
+          <span>Текущая касса (зм)</span>
+          <input type="number" min="0" step="1" name="cashGp" value="{{trader.cashGp}}">
+        </label>
+        <label class="dth-field">
+          <span>Базовая касса (Restock)</span>
+          <input type="number" min="0" step="1" name="baseCashGp" value="{{trader.baseCashGp}}">
+        </label>
+      </div>
+    </div>
+
+    <div class="dth-form-section">
+      <h4><i class="fa-solid fa-sack-dollar"></i> Профиль скупки</h4>
+      <div class="dth-grid-2">
+        <label class="dth-field">
+          <span>Базовый % выкупа</span>
+          <input type="number" min="0" max="200" name="buyRate" value="{{trader.buyRate}}">
+        </label>
+        <label class="dth-field">
+          <span>% за кристаллы/жеоды делериума (опц.)</span>
+          <input type="number" min="0" max="200" name="deleriumHighRate" value="{{deleriumHighRate}}" placeholder="Например, 100">
+        </label>
+      </div>
+      <label class="dth-field">
+        <span>Памятка по скупке и ценам (в карточке торговца)</span>
+        <input type="text" name="buySummary" value="{{trader.buySummary}}" placeholder="Оставьте пустым для автогенерации">
+      </label>
+
+      <div class="dth-buy-cats">
+        {{#each buyCategories}}
+          <div class="dth-cat-row">
+            <label class="dth-check-row">
+              <input type="checkbox" name="buyCategories" value="{{id}}" {{#if checked}}checked{{/if}}>
+              <span>{{label}}</span>
+            </label>
+            {{#unless isNone}}
+              <input type="number" class="dth-cat-rate" min="0" max="200" data-cat-rate="{{id}}" value="{{customRate}}" placeholder="%">
+            {{/unless}}
+          </div>
+        {{/each}}
+      </div>
+    </div>
+  </div>
+
+  <footer class="dth-modal-footer">
+    <button type="button" class="dth-btn is-subtle" data-action="cancel">Отмена</button>
+    <button type="submit" class="dth-btn is-gold"><i class="fa-solid fa-floppy-disk"></i> Сохранить торговца</button>
+  </footer>
+</div>

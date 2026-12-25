@@ -1,0 +1,598 @@
+<div class="dth-shell">
+  {{!-- ================================================================== --}}
+  {{!-- ВЕРХНЯЯ ШАПКА: НАЗВАНИЕ, ДЕНЬ НЕДЕЛИ, РЫНОК, ВКЛАДКИ               --}}
+  {{!-- ================================================================== --}}
+  <header class="dth-topbar">
+    <div class="dth-brand">
+      <div class="dth-brand-crest"><i class="fa-solid fa-scale-balanced"></i></div>
+      <div class="dth-brand-text">
+        <div class="dth-brand-title">ЭМБЕРВУД: ТОРГОВЛЯ</div>
+        <div class="dth-brand-sub">Караванный двор и лавки Драккенхейма</div>
+      </div>
+    </div>
+
+    <div class="dth-view-tabs">
+      <button type="button" class="dth-tab-btn {{#if isMarketView}}is-active{{/if}}" data-action="switch-view" data-view="market">
+        <i class="fa-solid fa-store"></i> Торговая площадь
+      </button>
+      <button type="button" class="dth-tab-btn {{#if isScheduleView}}is-active{{/if}}" data-action="switch-view" data-view="schedule">
+        <i class="fa-solid fa-calendar-week"></i> График караванов (7 дней)
+      </button>
+    </div>
+
+    <div class="dth-time-bar">
+      {{#if isGM}}
+        {{#if cal.isManual}}
+          <button type="button" class="dth-icon-btn" data-action="prev-day" title="Предыдущий день">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        {{/if}}
+      {{/if}}
+
+      <div class="dth-day-pill" title="Источник времени: {{cal.calendarSourceLabel}}">
+        <span class="dth-day-main">{{cal.dayFull}}</span>
+        <span class="dth-week-badge {{#if cal.isEven}}is-even{{else}}is-odd{{/if}}">
+          Нед. {{cal.weekNumber}} • {{cal.weekParityLabel}}
+        </span>
+      </div>
+
+      {{#if isGM}}
+        {{#if cal.isManual}}
+          <button type="button" class="dth-icon-btn" data-action="next-day" title="Следующий день">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <button type="button" class="dth-icon-btn" data-action="toggle-week-parity" title="Переключить чётность недели">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </button>
+        {{/if}}
+        {{#if cal.calendarAvailable}}
+          <button type="button" class="dth-chip-btn {{#if cal.isCalendar}}is-octarine{{/if}}" data-action="toggle-calendar-sync"
+            title="Переключить режим: Синхронизация с календарём / Ручное управление днями">
+            <i class="fa-solid {{#if cal.isCalendar}}fa-link{{else}}fa-hand{{/if}}"></i>
+            {{#if cal.isCalendar}}Календарь{{else}}Ручные дни{{/if}}
+          </button>
+        {{/if}}
+      {{/if}}
+    </div>
+
+    <div class="dth-top-controls">
+      {{#if isGM}}
+        <button type="button" class="dth-chip-btn is-gold" data-action="restock-all" title="Перебросить формулы и восстановить запасы всех торговцев">
+          <i class="fa-solid fa-boxes-packing"></i> Restock
+        </button>
+        <button type="button" class="dth-market-btn {{#if marketOpen}}is-open{{else}}is-closed{{/if}}" data-action="toggle-market-open"
+          title="{{#if marketOpen}}Закрыть рынок на время вылазки в руины{{else}}Открыть рынок для игроков{{/if}}">
+          <i class="fa-solid {{#if marketOpen}}fa-door-open{{else}}fa-lock{{/if}}"></i>
+          {{#if marketOpen}}Рынок: ОТКРЫТ{{else}}Рынок: ЗАКРЫТ{{/if}}
+        </button>
+        <button type="button" class="dth-icon-btn" data-action="open-backup" title="Экспорт / Импорт JSON и пресет Эмбервуда">
+          <i class="fa-solid fa-file-code"></i>
+        </button>
+      {{else}}
+        <div class="dth-market-pill {{#if marketOpen}}is-open{{else}}is-closed{{/if}}">
+          <i class="fa-solid {{#if marketOpen}}fa-door-open{{else}}fa-lock{{/if}}"></i>
+          {{#if marketOpen}}Рынок открыт{{else}}Рынок закрыт{{/if}}
+        </div>
+      {{/if}}
+    </div>
+  </header>
+
+  {{#unless marketOpen}}
+    <div class="dth-closed-banner">
+      <i class="fa-solid fa-skull-crossbones"></i>
+      <span><strong>Отряд вне Эмбервуда — торговля заблокирована Мастером.</strong> {{#if isGM}}(Вы как ГМ всё равно можете редактировать лавки и проводить сделки.){{/if}}</span>
+    </div>
+  {{/unless}}
+
+  {{!-- ================================================================== --}}
+  {{!-- ВКЛАДКА 1: ТОРГОВАЯ ПЛОЩАДЬ (3 КОЛОНКИ)                            --}}
+  {{!-- ================================================================== --}}
+  {{#if isMarketView}}
+  <div class="dth-columns">
+
+    {{!-- ---------------------------------------------------------------- --}}
+    {{!-- КОЛОНКА 1 (ЛЕВАЯ): СПИСОК ТОРГОВЦЕВ                              --}}
+    {{!-- ---------------------------------------------------------------- --}}
+    <aside class="dth-col-left">
+      <div class="dth-panel-head">
+        <input type="search" class="dth-search" data-action="trader-search" value="{{traderSearch}}" placeholder="Поиск торговца или лавки...">
+        {{#if isGM}}
+          <button type="button" class="dth-btn is-gold is-sm" data-action="new-trader" title="Создать нового торговца">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        {{/if}}
+      </div>
+
+      <div class="dth-filter-pills">
+        <button type="button" class="dth-pill {{#if isFilterToday}}is-active{{/if}}" data-action="trader-filter" data-filter="today">
+          Сегодня ({{todayCount}})
+        </button>
+        <button type="button" class="dth-pill {{#if isFilterAll}}is-active{{/if}}" data-action="trader-filter" data-filter="all">
+          Все
+        </button>
+        <button type="button" class="dth-pill {{#if isFilterPermanent}}is-active{{/if}}" data-action="trader-filter" data-filter="permanent">
+          Пост.
+        </button>
+        <button type="button" class="dth-pill {{#if isFilterCaravans}}is-active{{/if}}" data-action="trader-filter" data-filter="caravans">
+          Караваны
+        </button>
+        {{#if isGM}}
+          <button type="button" class="dth-pill {{#if isFilterHidden}}is-active{{/if}}" data-action="trader-filter" data-filter="hidden">
+            Скрытые
+          </button>
+        {{/if}}
+      </div>
+
+      <div class="dth-trader-list">
+        {{#if traders.length}}
+          {{#each traders}}
+            <div class="dth-trader-card {{#if selected}}is-selected{{/if}} {{#unless availToday}}is-away{{/unless}} {{#if hidden}}is-hidden{{/if}}"
+              data-action="select-trader" data-trader-id="{{id}}">
+              <div class="dth-trader-avatar">
+                {{#if portrait}}
+                  <img src="{{portrait}}" alt="{{name}}">
+                {{else}}
+                  <span class="dth-avatar-fallback">{{initials}}</span>
+                {{/if}}
+                <span class="dth-status-dot {{#if availToday}}is-here{{else}}is-gone{{/if}}" title="{{#if availToday}}На рынке сегодня{{else}}Сегодня отсутствует{{/if}}"></span>
+              </div>
+              <div class="dth-trader-meta">
+                <div class="dth-trader-name">
+                  {{name}}
+                  {{#if hidden}}<i class="fa-solid fa-eye-slash dth-muted-ico" title="Скрыт от игроков"></i>{{/if}}
+                </div>
+                <div class="dth-trader-loc">{{location}}</div>
+                <div class="dth-trader-tags">
+                  <span class="dth-mini-tag">{{scheduleBadge}}</span>
+                  <span class="dth-rep-tag" style="color: {{repColor}}; border-color: {{repColor}}55;">
+                    <i class="{{repIcon}}"></i> {{repLabel}}
+                  </span>
+                </div>
+              </div>
+            </div>
+          {{/each}}
+        {{else}}
+          <div class="dth-empty-box">
+            <i class="fa-solid fa-wagon-covered"></i>
+            <p>По выбранному фильтру торговцев нет.</p>
+          </div>
+        {{/if}}
+      </div>
+    </aside>
+
+    {{!-- ---------------------------------------------------------------- --}}
+    {{!-- КОЛОНКА 2 (ЦЕНТР): КАРТОЧКА «О ТОРГОВЦЕ» + ПРИЛАВОК              --}}
+    {{!-- ---------------------------------------------------------------- --}}
+    <section class="dth-col-center">
+      {{#if traderDetail}}
+        {{!-- КАРТОЧКА О ТОРГОВЦЕ --}}
+        <div class="dth-trader-hero">
+          <div class="dth-hero-portrait {{#if isGM}}is-editable{{/if}}" data-action="quick-portrait"
+            title="{{#if isGM}}Кликните, чтобы выбрать портрет через FilePicker{{else}}{{traderDetail.name}}{{/if}}">
+            {{#if traderDetail.portrait}}
+              <img src="{{traderDetail.portrait}}" alt="{{traderDetail.name}}">
+            {{else}}
+              <div class="dth-hero-placeholder">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>{{traderDetail.initials}}</span>
+              </div>
+            {{/if}}
+            {{#if isGM}}
+              <div class="dth-portrait-hover"><i class="fa-solid fa-camera"></i></div>
+            {{/if}}
+          </div>
+
+          <div class="dth-hero-info">
+            <div class="dth-hero-top">
+              <div>
+                <h2 class="dth-hero-name">{{traderDetail.name}}</h2>
+                <div class="dth-hero-sub">
+                  {{#if traderDetail.subtitle}}<span>{{traderDetail.subtitle}}</span> • {{/if}}
+                  <span class="dth-loc-badge"><i class="fa-solid fa-location-dot"></i> {{traderDetail.location}}</span>
+                  <span class="dth-sched-badge">{{traderDetail.scheduleBadge}}</span>
+                </div>
+              </div>
+
+              {{#if isGM}}
+                <div class="dth-gm-actions">
+                  {{#if traderDetail.isSpecial}}
+                    <button type="button" class="dth-chip-btn {{#if traderDetail.presentNow}}is-green{{else}}is-subtle{{/if}}"
+                      data-action="toggle-trader-present" title="Переключить присутствие особого торговца в хабе">
+                      <i class="fa-solid {{#if traderDetail.presentNow}}fa-check{{else}}fa-moon{{/if}}"></i>
+                      {{#if traderDetail.presentNow}}В хабе{{else}}Вне хаба{{/if}}
+                    </button>
+                  {{/if}}
+                  <button type="button" class="dth-icon-btn" data-action="edit-trader" title="Редактировать торговца">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                  <button type="button" class="dth-icon-btn" data-action="restock-trader" title="Обновить запасы этого торговца">
+                    <i class="fa-solid fa-dice"></i>
+                  </button>
+                  <button type="button" class="dth-icon-btn" data-action="duplicate-trader" title="Дублировать торговца">
+                    <i class="fa-solid fa-copy"></i>
+                  </button>
+                  <button type="button" class="dth-icon-btn {{#if traderDetail.hidden}}is-warn{{/if}}" data-action="toggle-trader-hidden" title="Скрыть / показать игрокам">
+                    <i class="fa-solid {{#if traderDetail.hidden}}fa-eye-slash{{else}}fa-eye{{/if}}"></i>
+                  </button>
+                  <button type="button" class="dth-icon-btn is-danger" data-action="delete-trader" title="Удалить торговца">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              {{/if}}
+            </div>
+
+            {{#if traderDetail.quote}}
+              <blockquote class="dth-hero-quote">{{traderDetail.quote}}</blockquote>
+            {{/if}}
+            {{#if traderDetail.description}}
+              <p class="dth-hero-desc">{{traderDetail.description}}</p>
+            {{/if}}
+
+            <div class="dth-hero-strip">
+              <div class="dth-buy-memo">
+                <i class="fa-solid fa-coins"></i> {{traderDetail.buySummaryText}}
+                {{#if traderDetail.cashLimitEnabled}}
+                  <span class="dth-cash-badge" title="Доступное золото в кассе торговца для выкупа">
+                    • Касса: <strong>{{traderDetail.cashDisplay}}</strong>
+                  </span>
+                {{/if}}
+              </div>
+
+              <div class="dth-hero-controls">
+                {{#if isGM}}
+                  <div class="dth-rep-switcher" title="Уровень отношений партии с торговцем">
+                    {{#each traderDetail.reputationButtons}}
+                      <button type="button" class="dth-rep-btn {{#if active}}is-active{{/if}}"
+                        style="--rep-color: {{color}};" data-action="set-reputation" data-rep="{{id}}" title="{{label}}">
+                        <i class="{{icon}}"></i> {{short}}
+                      </button>
+                    {{/each}}
+                  </div>
+                {{else}}
+                  <span class="dth-rep-pill" style="color: {{traderDetail.repMeta.color}}; border-color: {{traderDetail.repMeta.color}}66;">
+                    <i class="{{traderDetail.repMeta.icon}}"></i> {{traderDetail.repMeta.label}}
+                    {{#if traderDetail.hasPriceMod}}
+                      ({{traderDetail.priceModLabel}})
+                    {{/if}}
+                  </span>
+                {{/if}}
+
+                {{#if traderDetail.allowHaggle}}
+                  <button type="button" class="dth-haggle-btn is-{{traderDetail.haggleState}}"
+                    data-action="haggle" {{#unless traderDetail.haggleClickable}}disabled{{/unless}}>
+                    <i class="fa-solid fa-comments-dollar"></i> {{traderDetail.haggleLabel}}
+                  </button>
+                {{else}}
+                  <span class="dth-no-haggle"><i class="fa-solid fa-ban"></i> Не торгуется</span>
+                {{/if}}
+              </div>
+            </div>
+
+            {{#if isGM}}
+              {{#if traderDetail.gmNotes}}
+                <div class="dth-gm-notes">
+                  <div class="dth-gm-notes-head"><i class="fa-solid fa-user-secret"></i> Заметки Мастера (видны только ГМу)</div>
+                  <div class="dth-gm-notes-body">{{traderDetail.gmNotes}}</div>
+                </div>
+              {{/if}}
+            {{/if}}
+          </div>
+        </div>
+
+        {{#if traderDetail.blockedByHostility}}
+          <div class="dth-hostile-banner">
+            <i class="fa-solid fa-skull"></i>
+            <span>Этот торговец настроен враждебно и отказывается вести с вами дела.</span>
+          </div>
+        {{/if}}
+
+        {{!-- ПАНЕЛЬ ПРИЛАВКА --}}
+        <div class="dth-wares-panel" data-role="ware-dropzone">
+          <div class="dth-wares-head">
+            <h3>
+              <i class="fa-solid fa-boxes-stacked"></i> Прилавок и услуги
+              {{#if traderDetail.hasPriceMod}}
+                <span class="dth-mod-chip {{#if traderDetail.priceModIsDiscount}}is-disc{{else}}is-up{{/if}}">
+                  Цены: {{traderDetail.priceModLabel}}
+                </span>
+              {{/if}}
+            </h3>
+            {{#if isGM}}
+              <div class="dth-wares-gm-tools">
+                <button type="button" class="dth-chip-btn {{#if gmInlineEdit}}is-octarine{{/if}}" data-action="toggle-inline-edit"
+                  title="Быстрое редактирование цен, стока и формул прямо в таблице">
+                  <i class="fa-solid fa-sliders"></i> {{#if gmInlineEdit}}Готово{{else}}Инлайн-правка{{/if}}
+                </button>
+                <button type="button" class="dth-chip-btn is-gold" data-action="add-ware">
+                  <i class="fa-solid fa-plus"></i> Услуга / Товар
+                </button>
+              </div>
+            {{/if}}
+          </div>
+
+          {{#if isGM}}
+            <div class="dth-drop-hint">
+              <i class="fa-solid fa-hand-holding-box"></i>
+              Перетащите сюда любой <strong>Item</strong> из компендиумов (Homebrew 2024, AG Fifthpendium и др.) или вкладки Items — цена автоматически умножится на <b>×{{traderDetail.priceMultiplier}}</b>.
+            </div>
+          {{/if}}
+
+          <div class="dth-wares-scroll">
+            {{#if traderDetail.wares.length}}
+              <div class="dth-wares-list">
+                {{#each traderDetail.wares}}
+                  <div class="dth-ware-row {{#if showLockedOverlay}}is-locked{{/if}} {{#if outOfStock}}is-oos{{/if}} {{#if hidden}}is-hidden-ware{{/if}}">
+                    <div class="dth-ware-icon {{#if hasLinkedItem}}is-clickable{{/if}}"
+                      {{#if hasLinkedItem}}data-action="inspect-ware" data-uuid="{{itemUuid}}" title="Открыть карточку предмета"{{/if}}>
+                      <img src="{{img}}" alt="{{name}}">
+                    </div>
+
+                    <div class="dth-ware-info">
+                      <div class="dth-ware-title">
+                        <span class="dth-ware-name {{#if hasLinkedItem}}is-clickable{{/if}}"
+                          {{#if hasLinkedItem}}data-action="inspect-ware" data-uuid="{{itemUuid}}"{{/if}}>{{name}}</span>
+                        {{#if isService}}<span class="dth-badge is-service">Услуга</span>{{/if}}
+                        {{#if friendsOnly}}<span class="dth-badge is-exclusive"><i class="fa-solid fa-crown"></i> Своим</span>{{/if}}
+                        {{#if isHideoutMat}}<span class="dth-badge is-mat">Материал</span>{{/if}}
+                        {{#if hidden}}<span class="dth-badge is-muted">Скрыт</span>{{/if}}
+                      </div>
+                      {{#if description}}
+                        <div class="dth-ware-desc">{{description}}</div>
+                      {{/if}}
+
+                      {{#if ../isGM}}
+                        {{#if ../gmInlineEdit}}
+                          <div class="dth-inline-bar">
+                            <label>Цена (зм):
+                              <input type="number" step="0.1" min="0" value="{{priceGp}}" data-action="ware-inline-price" data-ware-id="{{id}}">
+                            </label>
+                            <label>Restock:
+                              <input type="text" value="{{restockFormula}}" placeholder="2d6" data-action="ware-inline-formula" data-ware-id="{{id}}">
+                            </label>
+                            <button type="button" class="dth-mini-btn {{#if unlimited}}is-active{{/if}}" data-action="ware-toggle-unlimited" data-ware-id="{{id}}" title="Безлимит ∞">∞</button>
+                            <button type="button" class="dth-mini-btn {{#if friendsOnly}}is-active{{/if}}" data-action="ware-toggle-friends" data-ware-id="{{id}}" title="Только для «Своих»"><i class="fa-solid fa-crown"></i></button>
+                            <button type="button" class="dth-mini-btn {{#if hidden}}is-warn{{/if}}" data-action="ware-toggle-hidden" data-ware-id="{{id}}" title="Скрыть от игроков"><i class="fa-solid fa-eye-slash"></i></button>
+                            <button type="button" class="dth-mini-btn" data-action="edit-ware" data-ware-id="{{id}}" title="Подробно"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" class="dth-mini-btn is-danger" data-action="delete-ware" data-ware-id="{{id}}" title="Удалить"><i class="fa-solid fa-trash"></i></button>
+                          </div>
+                        {{/if}}
+                      {{/if}}
+                    </div>
+
+                    <div class="dth-ware-stock">
+                      {{#if ../isGM}}
+                        <div class="dth-stock-gm">
+                          <button type="button" class="dth-step-btn" data-action="ware-stock-step" data-ware-id="{{id}}" data-delta="-1" title="−1">−</button>
+                          <span class="dth-stock-num {{#if outOfStock}}is-zero{{/if}}" title="{{#if restockFormula}}Формула пополнения: {{restockFormula}}{{/if}}">{{stockDisplay}}</span>
+                          <button type="button" class="dth-step-btn" data-action="ware-stock-step" data-ware-id="{{id}}" data-delta="1" title="+1">+</button>
+                        </div>
+                      {{else}}
+                        <span class="dth-stock-num {{#if outOfStock}}is-zero{{/if}}">{{stockDisplay}}</span>
+                      {{/if}}
+                      {{#if restockFormula}}
+                        <span class="dth-restock-tag" title="Формула пополнения">{{restockFormula}}</span>
+                      {{/if}}
+                    </div>
+
+                    <div class="dth-ware-price">
+                      {{#if priceChanged}}
+                        <span class="dth-price-old">{{basePriceFormatted}}</span>
+                      {{/if}}
+                      <span class="dth-price-now {{#if priceDiscounted}}is-disc{{/if}} {{#if priceMarkup}}is-up{{/if}}">
+                        {{effPriceFormatted}}
+                      </span>
+                    </div>
+
+                    <div class="dth-ware-buy">
+                      {{#if showLockedOverlay}}
+                        <span class="dth-locked-label" title="Требуется статус «Свой человек»">
+                          <i class="fa-solid fa-lock"></i>
+                        </span>
+                      {{else}}
+                        <button type="button" class="dth-buy-btn {{#if inCartQty}}has-in-cart{{/if}}"
+                          data-action="cart-add-buy" data-ware-id="{{id}}" data-delta="1"
+                          {{#unless canAddMore}}disabled{{/unless}}
+                          title="{{#if outOfStock}}Нет в наличии{{else}}Добавить в корзину{{/if}}">
+                          <i class="fa-solid fa-cart-plus"></i>
+                          {{#if inCartQty}}<span>{{inCartQty}}</span>{{/if}}
+                        </button>
+                      {{/if}}
+                      {{#if ../isGM}}
+                        {{#unless ../gmInlineEdit}}
+                          <button type="button" class="dth-icon-btn is-xs" data-action="edit-ware" data-ware-id="{{id}}" title="Редактировать позицию">
+                            <i class="fa-solid fa-pen"></i>
+                          </button>
+                        {{/unless}}
+                      {{/if}}
+                    </div>
+                  </div>
+                {{/each}}
+              </div>
+            {{else}}
+              <div class="dth-empty-box">
+                <i class="fa-solid fa-box-open"></i>
+                <p>На прилавке пока пусто.{{#if isGM}} Перетащите сюда Item из компендиума или нажмите «+ Услуга / Товар».{{/if}}</p>
+              </div>
+            {{/if}}
+          </div>
+        </div>
+      {{else}}
+        <div class="dth-empty-box is-tall">
+          <i class="fa-solid fa-store-slash"></i>
+          <p>Выберите торговца слева, чтобы открыть его лавку.</p>
+        </div>
+      {{/if}}
+    </section>
+
+    {{!-- ---------------------------------------------------------------- --}}
+    {{!-- КОЛОНКА 3 (ПРАВАЯ): ПЕРСОНАЖ, ИНВЕНТАРЬ (ПРОДАЖА) И КОРЗИНА      --}}
+    {{!-- ---------------------------------------------------------------- --}}
+    <aside class="dth-col-right">
+      {{!-- БЛОК ПЕРСОНАЖА И ЖИВЫХ МОНЕТ --}}
+      <div class="dth-actor-panel">
+        <div class="dth-actor-row">
+          <i class="fa-solid fa-user-shield"></i>
+          {{#if hasActors}}
+            <select class="dth-actor-select" data-action="select-actor">
+              {{#each actors}}
+                <option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>
+              {{/each}}
+            </select>
+          {{else}}
+            <span class="dth-muted">Нет доступных персонажей</span>
+          {{/if}}
+          <span class="dth-total-gp" title="Суммарный эквивалент всех монет в золоте">
+            ≈ {{actorCurrency.totalGpDisplay}}
+          </span>
+        </div>
+
+        <div class="dth-coins-bar" title="Живой баланс монет на листе персонажа">
+          <span class="dth-coin is-pp"><b>{{actorCurrency.pp}}</b> пм</span>
+          <span class="dth-coin is-gp"><b>{{actorCurrency.gp}}</b> зм</span>
+          <span class="dth-coin is-ep"><b>{{actorCurrency.ep}}</b> эм</span>
+          <span class="dth-coin is-sp"><b>{{actorCurrency.sp}}</b> см</span>
+          <span class="dth-coin is-cp"><b>{{actorCurrency.cp}}</b> мм</span>
+        </div>
+      </div>
+
+      {{!-- ИНВЕНТАРЬ ПЕРСОНАЖА (ПРОДАЖА) --}}
+      <div class="dth-inv-panel">
+        <div class="dth-subhead">
+          <span><i class="fa-solid fa-sack-dollar"></i> Инвентарь (Продажа)</span>
+          <input type="search" class="dth-search is-sm" data-action="inv-search" value="{{invSearch}}" placeholder="Поиск...">
+        </div>
+
+        <div class="dth-filter-pills is-compact">
+          <button type="button" class="dth-pill {{#if isInvAll}}is-active{{/if}}" data-action="inv-filter" data-filter="all">Всё</button>
+          <button type="button" class="dth-pill {{#if isInvLoot}}is-active{{/if}}" data-action="inv-filter" data-filter="loot">Лут</button>
+          <button type="button" class="dth-pill {{#if isInvMaterials}}is-active{{/if}}" data-action="inv-filter" data-filter="materials">Материалы</button>
+          <button type="button" class="dth-pill {{#if isInvGear}}is-active{{/if}}" data-action="inv-filter" data-filter="gear">Снаряж.</button>
+          <button type="button" class="dth-pill {{#if isInvConsumables}}is-active{{/if}}" data-action="inv-filter" data-filter="consumables">Расходн.</button>
+        </div>
+
+        <div class="dth-inv-scroll">
+          {{#if selectedActor}}
+            {{#if inventoryRows.length}}
+              {{#each inventoryRows}}
+                <div class="dth-inv-row {{#if accepted}}is-accepted{{else}}is-rejected{{/if}}" title="{{reason}}">
+                  <img class="dth-inv-img" src="{{img}}" alt="{{name}}">
+                  <div class="dth-inv-info">
+                    <div class="dth-inv-name">
+                      {{name}}
+                      {{#if hasMultiple}}<span class="dth-qty-chip">×{{qty}}</span>{{/if}}
+                      {{#if equipped}}<i class="fa-solid fa-shield-halved dth-eq-ico" title="Надето"></i>{{/if}}
+                    </div>
+                    <div class="dth-inv-sub">
+                      {{#if accepted}}
+                        <span class="dth-buyback-ok">+{{unitSellFormatted}} <small>({{ratePercent}}%)</small></span>
+                      {{else}}
+                        <span class="dth-buyback-no">Этот торговец такое не берёт</span>
+                      {{/if}}
+                    </div>
+                  </div>
+                  <div class="dth-inv-act">
+                    {{#if accepted}}
+                      <button type="button" class="dth-sell-btn {{#if inCartQty}}has-in-cart{{/if}}"
+                        data-action="cart-add-sell" data-item-id="{{id}}" data-force="0"
+                        {{#unless canSellMore}}disabled{{/unless}} title="Добавить на продажу">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                        {{#if inCartQty}}<span>{{inCartQty}}</span>{{/if}}
+                      </button>
+                    {{else}}
+                      {{#if ../isGM}}
+                        <button type="button" class="dth-sell-btn is-gm-force"
+                          data-action="cart-add-sell" data-item-id="{{id}}" data-force="1"
+                          {{#unless canGmForceSell}}disabled{{/unless}} title="ГМ: Принудительно разрешить скупку этого предмета">
+                          <i class="fa-solid fa-gavel"></i>
+                        </button>
+                      {{/if}}
+                    {{/if}}
+                  </div>
+                </div>
+              {{/each}}
+            {{else}}
+              <div class="dth-empty-box is-sm">Подходящих предметов в инвентаре нет.</div>
+            {{/if}}
+          {{else}}
+            <div class="dth-empty-box is-sm">Выберите персонажа, чтобы увидеть его инвентарь.</div>
+          {{/if}}
+        </div>
+      </div>
+
+      {{!-- КОРЗИНА СДЕЛКИ (БАРТЕР + АВТОСДАЧА) --}}
+      <div class="dth-cart-panel">
+        <div class="dth-subhead">
+          <span><i class="fa-solid fa-scale-unbalanced"></i> Корзина сделки</span>
+          {{#if cart.hasItems}}
+            <button type="button" class="dth-link-btn" data-action="cart-clear">Очистить</button>
+          {{/if}}
+        </div>
+
+        <div class="dth-cart-scroll">
+          {{#if cart.hasItems}}
+            {{#if cart.buyLines.length}}
+              <div class="dth-cart-group-label is-buy">Покупка ({{cart.totalBuyFormatted}})</div>
+              {{#each cart.buyLines}}
+                <div class="dth-cart-line">
+                  <span class="dth-cart-name">{{name}}{{#if isService}} <em>(усл.)</em>{{/if}}</span>
+                  <div class="dth-cart-qty">
+                    <button type="button" class="dth-step-btn" data-action="cart-buy-step" data-ware-id="{{wareId}}" data-delta="-1">−</button>
+                    <span>{{qty}}</span>
+                    <button type="button" class="dth-step-btn" data-action="cart-buy-step" data-ware-id="{{wareId}}" data-delta="1">+</button>
+                  </div>
+                  <span class="dth-cart-sum is-buy">−{{lineFormatted}}</span>
+                  <button type="button" class="dth-x-btn" data-action="cart-buy-remove" data-ware-id="{{wareId}}">×</button>
+                </div>
+              {{/each}}
+            {{/if}}
+
+            {{#if cart.sellLines.length}}
+              <div class="dth-cart-group-label is-sell">Продажа (+{{cart.totalSellFormatted}})</div>
+              {{#each cart.sellLines}}
+                <div class="dth-cart-line">
+                  <span class="dth-cart-name">{{name}}{{#if gmForced}} <em title="Принудительная скупка ГМа">(ГМ)</em>{{/if}}</span>
+                  <div class="dth-cart-qty">
+                    <button type="button" class="dth-step-btn" data-action="cart-sell-step" data-item-id="{{itemId}}" data-delta="-1">−</button>
+                    <span>{{qty}}</span>
+                    <button type="button" class="dth-step-btn" data-action="cart-sell-step" data-item-id="{{itemId}}" data-delta="1">+</button>
+                  </div>
+                  {{#if ../isGM}}
+                    <input type="number" class="dth-gm-price-inp" step="0.5" min="0" value="{{unitGpValue}}"
+                      data-action="cart-sell-custom-price" data-item-id="{{itemId}}" title="ГМ: цена выкупа за 1 шт. (зм)">
+                  {{/if}}
+                  <span class="dth-cart-sum is-sell">+{{lineFormatted}}</span>
+                  <button type="button" class="dth-x-btn" data-action="cart-sell-remove" data-item-id="{{itemId}}">×</button>
+                </div>
+              {{/each}}
+            {{/if}}
+          {{else}}
+            <div class="dth-empty-box is-sm">Добавьте товары с прилавка или предметы из инвентаря для покупки, продажи или бартера.</div>
+          {{/if}}
+        </div>
+
+        <div class="dth-cart-footer">
+          <div class="dth-net-row is-{{cart.netMode}}">
+            <span>Итоговый баланс:</span>
+            <strong>{{cart.netLabel}}</strong>
+          </div>
+          {{#if cart.disabledReason}}
+            {{#if cart.hasItems}}
+              <div class="dth-cart-warn"><i class="fa-solid fa-triangle-exclamation"></i> {{cart.disabledReason}}</div>
+            {{/if}}
+          {{/if}}
+          <button type="button" class="dth-complete-btn" data-action="cart-complete" {{#unless cart.canComplete}}disabled{{/unless}}>
+            <i class="fa-solid fa-handshake-angle"></i> Завершить сделку
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+  {{/if}}
+
+  {{!-- ================================================================== --}}
+  {{!-- ВКЛАДКА 2: ГРАФИК КАРАВАНОВ (7 ДНЕЙ)                               --}}
+  {{!-- ================================================================== --}}
+  {{#if isScheduleView}}
+    {{> "modules/drakkenheim-trade-hub/templates/schedule-view.hbs"}}
+  {{/if}}
+</div>
